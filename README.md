@@ -37,8 +37,12 @@ Server runs on `http://localhost:5000` by default.
 | GET | `/api/health` | – | Health check (server + database status) |
 | GET | `/api/auth/me` | JWT | Returns the verified profile of the caller |
 | GET | `/api/admin/overview` | JWT + role `admin`/`manager` | Example role-protected endpoint |
-| GET | `/api/packages` | – | List packages; `?featured=true`, `?category=wedding`, `?search=box` |
-| GET | `/api/packages/:slug` | – | Single package by slug (404 if unknown) |
+| GET | `/api/packages` | – | Published packages; `?featured`, `?category`, `?search`, `?minPrice`, `?maxPrice`, `?sort=price_asc\|price_desc`, `?page`, `?limit` (adds `meta` when paginating) |
+| GET | `/api/packages/:idOrSlug` | – | Single package by MongoDB `_id` or slug (404 if unknown) |
+| GET | `/api/packages/manager/:managerId` | JWT + role `manager`/`admin` | One manager's packages incl. drafts (self only, unless admin) |
+| POST | `/api/packages` | JWT + role `manager`/`admin` | Create package (`managerId` comes from the token, not the body) |
+| PUT | `/api/packages/:idOrSlug` | JWT + owner/admin | Partial update of own package (whitelisted fields only) |
+| DELETE | `/api/packages/:idOrSlug` | JWT + owner/admin | Delete own package |
 | POST | `/api/contact` | – | Submit the contact form (`name`, `email`, `message` + optional fields) |
 | POST | `/api/newsletter` | – | Subscribe to the footer newsletter (`email`; rejects duplicates) |
 
