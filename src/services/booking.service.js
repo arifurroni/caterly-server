@@ -31,6 +31,10 @@ const pad = (n) => String(n).padStart(2, "0");
  * Accepts the form's "YYYY-MM-DD" (compared against TODAY as a local
  * date string, so no timezone can push a past date into the future)
  * or any full date string. Throws 400 when unparseable or in the past.
+ *
+ * Date-only values are stored as UTC midnight of that calendar day so
+ * every visitor's browser renders the same day regardless of timezone
+ * (the UI formats eventDate with timeZone: "UTC").
  */
 const parseEventDate = (value) => {
   const raw = String(value ?? "").trim();
@@ -42,7 +46,7 @@ const parseEventDate = (value) => {
 
   if (dateOnly) {
     const key = dateOnly[1];
-    const parsed = new Date(`${key}T00:00:00`);
+    const parsed = new Date(`${key}T00:00:00.000Z`); // calendar day, tz-independent
     if (Number.isNaN(parsed.getTime())) {
       throw ApiError.badRequest("Validation failed", ['"eventDate" is not a valid date']);
     }
