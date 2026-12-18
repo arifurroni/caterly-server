@@ -205,9 +205,29 @@ const listPackagesByManager = async (managerId, query = {}) => {
 };
 
 /**
+ * Manager display info for the package details page.
+ * Looks up the authenticated user's name (no email is exposed publicly).
+ * Returns null when the package has no owner (seeded website data).
+ */
+const loadManagerInfo = async (managerId) => {
+  if (!managerId) return null;
+  try {
+    const doc = await mongoose.connection
+      .collection("user")
+      .findOne(
+        { _id: new mongoose.Types.ObjectId(String(managerId)) },
+        { projection: { name: 1 } }
+      );
+    return doc && doc.name ? { name: doc.name } : null;
+  } catch {
+    return null; // never fail the page because of a lookup issue
+  }
+};
+
+/**
  * Get one package by MongoDB _id OR by slug (the public website
  * still links by slug, so both resolve on the same endpoint).
- * Throws 404 when neither matches.
+ * Throws 404 when neither matches. Attaches `manager.name` for display.
  */
 const getPackageByIdOrSlug = async (idOrSlug) => {
   const value = String(idOrSlug);
@@ -225,7 +245,9 @@ const getPackageByIdOrSlug = async (idOrSlug) => {
     throw ApiError.notFound("Package not found");
   }
 
-  return present(pkg);
+  const result = present(pkg);
+  result.manager = await loadManagerInfo(pkg.managerId);
+  return result;
 };
 
 /**
