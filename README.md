@@ -45,6 +45,11 @@ Server runs on `http://localhost:5000` by default.
 | DELETE | `/api/packages/:idOrSlug` | JWT + owner/admin | Delete own package |
 | POST | `/api/contact` | – | Submit the contact form (`name`, `email`, `message` + optional fields) |
 | POST | `/api/newsletter` | – | Subscribe to the footer newsletter (`email`; rejects duplicates) |
+| POST | `/api/bookings` | JWT | Create a booking (`packageId`, `eventType`, `eventDate`, `eventLocation`, `guestCount`, `specialInstructions` — **`totalAmount`/statuses/ids are computed server-side**, amount = `pricePerPerson × guestCount`, starts `Pending`/`Pending`) |
+| GET | `/api/bookings` | JWT | List bookings scoped to the caller (customer → own, manager → own + own packages', admin → all); `?status=Pending\|Confirmed\|Cancelled` |
+| GET | `/api/bookings/:id` | JWT | One booking — owner, its package's manager, or admin only (403 otherwise) |
+| PATCH | `/api/bookings/:id/confirm` | JWT + role `manager`/`admin` | Confirm a booking (managers: own packages only; customers can never confirm) |
+| PATCH | `/api/bookings/:id/cancel` | JWT | Cancel — customers: own booking **while Pending**; managers: own packages' bookings; admins: any |
 
 Seed the package collection with `npm run seed` (6 demo packages, idempotent).
 
@@ -109,20 +114,23 @@ src/
 │   ├── admin.routes.js    # GET /api/admin/overview (role required)
 │   ├── package.routes.js  # GET /api/packages, GET /api/packages/:slug
 │   ├── contact.routes.js  # POST /api/contact
-│   └── newsletter.routes.js # POST /api/newsletter
+│   ├── newsletter.routes.js # POST /api/newsletter
+│   └── booking.routes.js  # POST/GET /api/bookings, confirm, cancel
 ├── controllers/           # request/response handling
 │   ├── health.controller.js
 │   ├── auth.controller.js
 │   ├── admin.controller.js
 │   ├── package.controller.js
 │   ├── contact.controller.js
-│   └── newsletter.controller.js
+│   ├── newsletter.controller.js
+│   └── booking.controller.js
 ├── services/              # business logic
 │   ├── health.service.js
 │   ├── package.service.js
 │   ├── contact.service.js
-│   └── newsletter.service.js
-├── models/                # mongoose schemas (package, contact, newsletter)
+│   ├── newsletter.service.js
+│   └── booking.service.js # amount/status rules + role-scoped access
+├── models/                # mongoose schemas (package, contact, newsletter, booking)
 ├── scripts/
 │   └── seed-packages.js   # npm run seed → demo packages
 ├── middleware/

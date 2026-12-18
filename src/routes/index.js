@@ -13,10 +13,14 @@
  *   DELETE /api/packages/:idOrSlug (JWT + owner/admin)
  *   POST /api/contact           (public - validated)
  *   POST /api/newsletter        (public - validated)
+ *   POST /api/bookings          (JWT - create; amount/status computed server-side)
+ *   GET  /api/bookings          (JWT - customer: own / manager: own+packages / admin: all)
+ *   GET  /api/bookings/:id      (JWT - owner / package manager / admin)
+ *   PATCH /api/bookings/:id/confirm (JWT + role manager/admin - own packages only)
+ *   PATCH /api/bookings/:id/cancel  (JWT - own pending booking, or manager/admin)
  *
  * Future (examples):
  *   router.use("/services", serviceRoutes);
- *   router.use("/bookings", bookingRoutes);
  *   router.use("/payments", paymentRoutes);
  */
 const express = require("express");
@@ -26,6 +30,7 @@ const adminRoutes = require("./admin.routes");
 const packageRoutes = require("./package.routes");
 const contactRoutes = require("./contact.routes");
 const newsletterRoutes = require("./newsletter.routes");
+const bookingRoutes = require("./booking.routes");
 
 const router = express.Router();
 
@@ -35,5 +40,6 @@ router.use("/admin", adminRoutes);
 router.use("/packages", packageRoutes);
 router.use("/contact", contactRoutes);
 router.use("/newsletter", newsletterRoutes);
+router.use("/bookings", bookingRoutes);
 
 module.exports = router;
