@@ -58,6 +58,17 @@ const bookingSchema = new mongoose.Schema(
       enum: ["Pending", "Paid", "Failed"],
       default: "Pending",
     },
+
+    // Event workflow, only meaningful once bookingStatus is Confirmed.
+    // The BACKEND moves this forward (Confirmed -> Preparation ->
+    // In Progress -> Completed) - the request body is never trusted.
+    // null = not confirmed yet; confirmed bookings without an explicit
+    // value read as "Confirmed" (see booking.service present()).
+    eventStatus: {
+      type: String,
+      enum: ["Confirmed", "Preparation", "In Progress", "Completed"],
+      default: null,
+    },
   },
   { timestamps: true } // adds createdAt / updatedAt
 );

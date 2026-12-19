@@ -24,6 +24,28 @@ const { ApiError } = require("../utils/api-error");
 const { EVENT_TYPES } = Booking;
 const BOOKING_STATUSES = ["Pending", "Confirmed", "Cancelled"];
 
+// --- event workflow (only the backend moves bookings through it) ---
+const EVENT_STATUSES = ["Confirmed", "Preparation", "In Progress", "Completed"];
+// Allowed single-step forward transitions; anything else is a 409.
+const EVENT_TRANSITIONS = {
+  Confirmed: "Preparation",
+  Preparation: "In Progress",
+  "In Progress": "Completed",
+};
+
+/**
+ * API shape for one booking: adds a normalized `eventStatus`
+ * (a Confirmed booking with no stored value reads as "Confirmed";
+ * Pending/Cancelled bookings have no event phase -> null).
+ */
+const present = (booking) => ({
+  ...booking,
+  eventStatus:
+    booking.bookingStatus === "Confirmed"
+      ? booking.eventStatus || "Confirmed"
+      : null,
+});
+
 const pad = (n) => String(n).padStart(2, "0");
 
 /**
@@ -195,14 +217,14 @@ const listBookings = async (user, query = {}) => {
     filter.bookingStatus = status;
   }
 
-  return Booking.find(filter).sort({ createdAt: -1 }).lean();
+  return Booking.find(filter).sort({ createdAt: -1 }).lean().then((rows) => rows.map(present));
 };
 
 /** One booking, but only for its customer / its manager / an admin. */
 const getBookingById = async (user, id) => {
   const booking = await loadBooking(id);
   assertCanView(user, booking);
-  return booking;
+  return present(booking);
 };
 
 /**
@@ -227,11 +249,92 @@ const confirmBooking = async (user, id) => {
     throw ApiError.conflict("A cancelled booking cannot be confirmed");
   }
 
-  return Booking.findByIdAndUpdate(
+  const updated = await Booking.findByIdAndUpdate(
     booking._id,
-    { $set: { bookingStatus: "Confirmed" } },
+    // Accepting a request also starts the event workflow at "Confirmed"
+    { $set: { bookingStatus: "Confirmed", eventStatus: "Confirmed" } },
     { new: true }
   ).lean();
+
+  return present(updated);
+};
+
+/**
+ * Reject a pending booking request (manager/admin, own packages only).
+ * Reuses the "Cancelled" status so customers see one consistent state
+ * in their dashboard; only Pending requests can be rejected.
+ */
+const rejectBooking = async (user, id) => {
+  const booking = await loadBooking(id);
+
+  const isPackageManager = booking.managerId && String(booking.managerId) === user.id;
+  const isAdmin = user.role === "admin";
+  if (!isPackageManager && !isAdmin) {
+    throw ApiError.forbidden("You can only reject bookings for your own packages");
+  }
+
+  if (booking.bookingStatus !== "Pending") {
+    throw ApiError.conflict("Only pending requests can be rejected");
+  }
+
+  const updated = await Booking.findByIdAndUpdate(
+    booking._id,
+    { $set: { bookingStatus: "Cancelled", eventStatus: null } },
+    { new: true }
+  ).lean();
+
+  return present(updated);
+};
+
+/**
+ * Move a confirmed booking's event one step forward:
+ *   Confirmed -> Preparation -> In Progress -> Completed
+ *
+ * The transition map lives HERE (never in the client): managers can
+ * only move bookings of their own packages, only one step at a time,
+ * and only while the booking itself is Confirmed.
+ */
+const updateEventStatus = async (user, id, status) => {
+  const target = String(status ?? "").trim();
+  if (!EVENT_STATUSES.includes(target) || target === "Confirmed") {
+    throw ApiError.badRequest("Validation failed", [
+      `"status" must be one of: ${EVENT_STATUSES.slice(1).join(", ")}`,
+    ]);
+  }
+
+  const booking = await loadBooking(id);
+
+  const isPackageManager = booking.managerId && String(booking.managerId) === user.id;
+  const isAdmin = user.role === "admin";
+  if (!isPackageManager && !isAdmin) {
+    throw ApiError.forbidden("You can only manage events for your own packages");
+  }
+
+  if (booking.bookingStatus !== "Confirmed") {
+    throw ApiError.conflict(
+      "Only confirmed bookings take part in the event workflow"
+    );
+  }
+
+  const current = booking.eventStatus || "Confirmed";
+  const allowed = EVENT_TRANSITIONS[current];
+
+  if (target === current) {
+    throw ApiError.conflict(`Event is already in "${current}"`);
+  }
+  if (target !== allowed) {
+    throw ApiError.conflict(
+      `Events move one step at a time: ${EVENT_STATUSES.join(" -> ")} (cannot go from "${current}" to "${target}")`
+    );
+  }
+
+  const updated = await Booking.findByIdAndUpdate(
+    booking._id,
+    { $set: { eventStatus: target } },
+    { new: true }
+  ).lean();
+
+  return present(updated);
 };
 
 /**
@@ -264,7 +367,8 @@ const cancelBooking = async (user, id) => {
 
   return Booking.findByIdAndUpdate(
     booking._id,
-    { $set: { bookingStatus: "Cancelled" } },
+    // A cancelled booking has no active event phase
+    { $set: { bookingStatus: "Cancelled", eventStatus: null } },
     { new: true }
   ).lean();
 };
@@ -274,5 +378,9 @@ module.exports = {
   listBookings,
   getBookingById,
   confirmBooking,
+  rejectBooking,
   cancelBooking,
+  updateEventStatus,
+  EVENT_STATUSES,
+  presentBooking: present,
 };

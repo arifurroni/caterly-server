@@ -9,6 +9,10 @@
  *     query: status=Pending|Confirmed|Cancelled
  *   GET    /api/bookings/:id          - one booking (owner / package manager / admin)
  *   PATCH  /api/bookings/:id/confirm  - confirm (manager/admin, own packages only)
+ *   PATCH  /api/bookings/:id/reject   - reject a Pending request (manager/admin, own packages)
+ *   PATCH  /api/bookings/:id/event-status - advance the event workflow
+ *                                        Confirmed -> Preparation -> In Progress -> Completed
+ *                                        (manager/admin, own packages; rules in the service)
  *   PATCH  /api/bookings/:id/cancel   - cancel (own pending booking, or manager/admin)
  *
  * Security notes:
@@ -26,7 +30,9 @@ const {
   listBookings,
   getBooking,
   confirmBooking,
+  rejectBooking,
   cancelBooking,
+  updateEventStatus,
 } = require("../controllers/booking.controller");
 
 const router = express.Router();
@@ -56,6 +62,21 @@ router.patch(
   requireAuth,
   requireRole("manager", "admin"),
   confirmBooking
+);
+router.patch(
+  "/:id/reject",
+  requireAuth,
+  requireRole("manager", "admin"),
+  rejectBooking
+);
+// The desired event status is the ONLY thing read from the body -
+// which transition is legal is decided in booking.service.
+router.patch(
+  "/:id/event-status",
+  requireAuth,
+  requireRole("manager", "admin"),
+  validate({ status: { type: "string", required: true, maxLength: 30 } }),
+  updateEventStatus
 );
 router.patch("/:id/cancel", requireAuth, cancelBooking);
 

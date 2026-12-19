@@ -54,6 +54,35 @@ const confirmBooking = async (req, res, next) => {
   }
 };
 
+/** PATCH /api/bookings/:id/reject - manager/admin, own packages, Pending only. */
+const rejectBooking = async (req, res, next) => {
+  try {
+    const booking = await bookingService.rejectBooking(req.user, req.params.id);
+    return sendSuccess(res, booking, "Booking request rejected");
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * PATCH /api/bookings/:id/event-status - move the event one step
+ * forward (Confirmed -> Preparation -> In Progress -> Completed).
+ * The transition rules live in the service; the body only says the
+ * desired status.
+ */
+const updateEventStatus = async (req, res, next) => {
+  try {
+    const booking = await bookingService.updateEventStatus(
+      req.user,
+      req.params.id,
+      req.body?.status
+    );
+    return sendSuccess(res, booking, "Event status updated");
+  } catch (error) {
+    return next(error);
+  }
+};
+
 /** PATCH /api/bookings/:id/cancel - own pending booking, or manager/admin. */
 const cancelBooking = async (req, res, next) => {
   try {
@@ -69,5 +98,7 @@ module.exports = {
   listBookings,
   getBooking,
   confirmBooking,
+  rejectBooking,
   cancelBooking,
+  updateEventStatus,
 };

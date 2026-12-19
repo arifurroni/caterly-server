@@ -17,7 +17,15 @@
  *   GET  /api/bookings          (JWT - customer: own / manager: own+packages / admin: all)
  *   GET  /api/bookings/:id      (JWT - owner / package manager / admin)
  *   PATCH /api/bookings/:id/confirm (JWT + role manager/admin - own packages only)
+ *   PATCH /api/bookings/:id/reject  (JWT + role manager/admin - own packages, Pending only)
+ *   PATCH /api/bookings/:id/event-status (JWT + role manager/admin - Confirmed ->
+ *                                        Preparation -> In Progress -> Completed)
  *   PATCH /api/bookings/:id/cancel  (JWT - own pending booking, or manager/admin)
+ *   GET  /api/manager/overview  (JWT + role manager/admin - stats + revenue)
+ *   GET  /api/manager/bookings  (JWT + role manager/admin - requests, own packages)
+ *   GET  /api/manager/payments  (JWT + role manager/admin - awaiting + history, read-only)
+ *   GET  /api/auth/profile      (JWT - own profile incl. business fields)
+ *   PATCH /api/auth/profile     (JWT - own whitelisted business fields)
  *
  * Future (examples):
  *   router.use("/services", serviceRoutes);
@@ -31,6 +39,7 @@ const packageRoutes = require("./package.routes");
 const contactRoutes = require("./contact.routes");
 const newsletterRoutes = require("./newsletter.routes");
 const bookingRoutes = require("./booking.routes");
+const managerRoutes = require("./manager.routes");
 
 const router = express.Router();
 
@@ -41,5 +50,6 @@ router.use("/packages", packageRoutes);
 router.use("/contact", contactRoutes);
 router.use("/newsletter", newsletterRoutes);
 router.use("/bookings", bookingRoutes);
+router.use("/manager", managerRoutes);
 
 module.exports = router;
