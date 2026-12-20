@@ -382,5 +382,6 @@ module.exports = {
   cancelBooking,
   updateEventStatus,
   EVENT_STATUSES,
+  BOOKING_STATUSES, // shared with admin.service (status filter validation)
   presentBooking: present,
 };

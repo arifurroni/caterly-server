@@ -11,8 +11,8 @@
 const mongoose = require("mongoose");
 const Package = require("../models/package.model");
 const { ApiError } = require("../utils/api-error");
+const { assertCategorySlug } = require("./category.service");
 
-const CATEGORIES = ["wedding", "corporate", "birthday", "boxed-meals", "dessert", "cultural"];
 const MAX_PAGE_SIZE = 100;
 
 // Escape user input before using it as a $regex search
@@ -63,15 +63,12 @@ const validateMenuItems = (items) => {
   return normalized;
 };
 
-const assertCategory = (category) => {
-  const value = String(category).toLowerCase();
-  if (!CATEGORIES.includes(value)) {
-    throw ApiError.badRequest("Validation failed", [
-      `"category" must be one of: ${CATEGORIES.join(", ")}`,
-    ]);
-  }
-  return value;
-};
+/**
+ * Validate a category slug against the admin-managed category list
+ * (category.service owns the source of truth; it also seeds the
+ * built-in categories on first use).
+ */
+const assertCategory = (category) => assertCategorySlug(category);
 
 /** URL-friendly id from a package name, e.g. "Royal Feast" -> "royal-feast" */
 const slugify = (text) =>
@@ -256,7 +253,7 @@ const getPackageByIdOrSlug = async (idOrSlug) => {
  * schema defaults (tagline "", menu [], etc.).
  */
 const createPackage = async (managerId, body) => {
-  const category = assertCategory(body.category);
+  const category = await assertCategory(body.category);
   const menuItems = validateMenuItems(body.menuItems);
   const slug = await ensureUniqueSlug(slugify(body.name));
 
@@ -292,7 +289,7 @@ const updatePackage = async (idOrSlug, body) => {
 
   if (body.name !== undefined) set.name = String(body.name).trim();
   if (body.description !== undefined) set.description = String(body.description).trim();
-  if (body.category !== undefined) set.category = assertCategory(body.category);
+  if (body.category !== undefined) set.category = await assertCategory(body.category);
   if (body.image !== undefined) set.image = String(body.image).trim();
   if (body.pricePerPerson !== undefined) set.pricePerPerson = body.pricePerPerson;
   if (body.minimumGuests !== undefined) set.minGuests = Math.round(body.minimumGuests);
@@ -323,11 +320,11 @@ const deletePackage = async (idOrSlug) => {
 };
 
 module.exports = {
-  CATEGORIES,
   listPackages,
   listPackagesByManager,
   getPackageByIdOrSlug,
   createPackage,
   updatePackage,
   deletePackage,
+  buildFilter, // reused by admin.service for the admin package list
 };

@@ -22,6 +22,7 @@
  *   router.get("/admin", requireAuth, requireRole("admin", "manager"), controller.admin);
  */
 const { createRemoteJWKSet, jwtVerify } = require("jose");
+const mongoose = require("mongoose");
 const { ApiError } = require("../utils/api-error");
 
 // The Next.js app that hosts BetterAuth (from .env)
@@ -67,7 +68,13 @@ const verifyAuthToken = async (token) => {
 /**
  * requireAuth - rejects any request without a valid Bearer token.
  * On success it attaches the VERIFIED user to req.user:
- *   req.user = { id, name, email, role, ... }   // straight from the signed token
+ *   req.user = { id, name, email, role, status, ... }
+ *
+ * Role and status are re-read from the database on EVERY request:
+ *   - a role change by an admin is effective immediately (the JWT
+ *     itself is long-lived, so trusting its role would not be)
+ *   - a deactivated account (status "inactive") gets 403 at once
+ *   - a deleted account gets 401
  */
 const requireAuth = async (req, res, next) => {
   try {
@@ -83,7 +90,28 @@ const requireAuth = async (req, res, next) => {
     // Build the user object ONLY from the verified token - never from
     // req.body / req.query, so the client cannot spoof anything.
     const { sub, ...rest } = payload;
-    req.user = { id: sub, ...rest };
+    const user = { id: sub, ...rest };
+
+    // Fresh authorization data from the source of truth (`user`).
+    if (!mongoose.isValidObjectId(String(sub))) {
+      throw ApiError.unauthorized("Invalid token subject");
+    }
+    const doc = await mongoose.connection
+      .collection("user")
+      .findOne(
+        { _id: new mongoose.Types.ObjectId(String(sub)) },
+        { projection: { role: 1, status: 1 } }
+      );
+    if (!doc) {
+      throw ApiError.unauthorized("Account no longer exists");
+    }
+    user.role = doc.role || user.role || "customer";
+    user.status = doc.status === "inactive" ? "inactive" : "active";
+    if (user.status === "inactive") {
+      throw ApiError.forbidden("This account has been deactivated");
+    }
+
+    req.user = user;
 
     return next();
   } catch (error) {

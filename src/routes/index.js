@@ -4,7 +4,15 @@
  * Current:
  *   GET  /api/health
  *   GET  /api/auth/me           (requires valid JWT)
- *   GET  /api/admin/overview    (requires JWT + role admin/manager)
+ *   GET  /api/admin/overview    (requires JWT + role admin)
+ *   GET  /api/admin/users       (admin - ?role=&search=&status=)
+ *   PATCH /api/admin/users/:id/role   (admin - change role, never self)
+ *   PATCH /api/admin/users/:id/status (admin - activate/deactivate, never self)
+ *   GET  /api/admin/packages    (admin - all packages incl. drafts)
+ *   GET  /api/admin/bookings    (admin - all bookings, ?status=&search=)
+ *   GET  /api/admin/transactions(admin - all payments, ?paymentStatus=&search=)
+ *   POST/PATCH/DELETE /api/admin/categories (admin - category CRUD)
+ *   GET  /api/categories        (public - category list with package counts)
  *   GET  /api/packages          (public - published packages; search/filter/sort/pagination)
  *   GET  /api/packages/:idOrSlug (public - by MongoDB _id or slug)
  *   GET  /api/packages/manager/:managerId (JWT + role manager/admin, own packages only)
@@ -40,6 +48,7 @@ const contactRoutes = require("./contact.routes");
 const newsletterRoutes = require("./newsletter.routes");
 const bookingRoutes = require("./booking.routes");
 const managerRoutes = require("./manager.routes");
+const categoryRoutes = require("./category.routes");
 
 const router = express.Router();
 
@@ -51,5 +60,6 @@ router.use("/contact", contactRoutes);
 router.use("/newsletter", newsletterRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/manager", managerRoutes);
+router.use("/categories", categoryRoutes);
 
 module.exports = router;

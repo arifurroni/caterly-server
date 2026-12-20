@@ -228,4 +228,11 @@ const getManagerPayments = async (user) => {
   };
 };
 
-module.exports = { getOverview, getManagerBookings, getManagerPayments };
+module.exports = {
+  getOverview,
+  getManagerBookings,
+  getManagerPayments,
+  // shared helpers (admin.service reuses them instead of duplicating joins)
+  attachDetails,
+  sumAmounts,
+};
