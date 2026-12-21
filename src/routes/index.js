@@ -32,12 +32,17 @@
  *   GET  /api/manager/overview  (JWT + role manager/admin - stats + revenue)
  *   GET  /api/manager/bookings  (JWT + role manager/admin - requests, own packages)
  *   GET  /api/manager/payments  (JWT + role manager/admin - awaiting + history, read-only)
+ *   POST /api/payments/checkout  (JWT - start full-amount Stripe Checkout, booking owner)
+ *   POST /api/payments/verify    (JWT - server-side payment verification, booking owner)
+ *   GET  /api/payments/booking/:bookingId (JWT - payment attempts of a booking)
  *   GET  /api/auth/profile      (JWT - own profile incl. business fields)
  *   PATCH /api/auth/profile     (JWT - own whitelisted business fields)
  *
+ * Note: POST /api/payments/webhook (Stripe, signature-verified raw
+ * body) is registered directly in app.js BEFORE express.json.
+ *
  * Future (examples):
  *   router.use("/services", serviceRoutes);
- *   router.use("/payments", paymentRoutes);
  */
 const express = require("express");
 const healthRoutes = require("./health.routes");
@@ -49,6 +54,7 @@ const newsletterRoutes = require("./newsletter.routes");
 const bookingRoutes = require("./booking.routes");
 const managerRoutes = require("./manager.routes");
 const categoryRoutes = require("./category.routes");
+const paymentRoutes = require("./payment.routes");
 
 const router = express.Router();
 
@@ -61,5 +67,6 @@ router.use("/newsletter", newsletterRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/manager", managerRoutes);
 router.use("/categories", categoryRoutes);
+router.use("/payments", paymentRoutes);
 
 module.exports = router;

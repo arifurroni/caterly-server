@@ -384,4 +384,7 @@ module.exports = {
   EVENT_STATUSES,
   BOOKING_STATUSES, // shared with admin.service (status filter validation)
   presentBooking: present,
+  // shared with payment.service (load + visibility rules, no duplication)
+  loadBooking,
+  assertCanView,
 };
