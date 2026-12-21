@@ -37,6 +37,7 @@
  *   GET  /api/payments/booking/:bookingId (JWT - payment attempts of a booking)
  *   GET  /api/auth/profile      (JWT - own profile incl. business fields)
  *   PATCH /api/auth/profile     (JWT - own whitelisted business fields)
+ *   POST /api/ai/chat           (JWT - Caterly Assistant, read-only Gemini reply)
  *
  * Note: POST /api/payments/webhook (Stripe, signature-verified raw
  * body) is registered directly in app.js BEFORE express.json.
@@ -55,6 +56,7 @@ const bookingRoutes = require("./booking.routes");
 const managerRoutes = require("./manager.routes");
 const categoryRoutes = require("./category.routes");
 const paymentRoutes = require("./payment.routes");
+const aiRoutes = require("./ai.routes");
 
 const router = express.Router();
 
@@ -68,5 +70,6 @@ router.use("/bookings", bookingRoutes);
 router.use("/manager", managerRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/payments", paymentRoutes);
+router.use("/ai", aiRoutes);
 
 module.exports = router;
