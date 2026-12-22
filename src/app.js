@@ -20,9 +20,17 @@ const errorHandler = require("./middleware/error.middleware");
 
 const app = express();
 
-// --- CORS: only the frontend origin is allowed (from .env) ---
+// --- CORS: only the frontend origin(s) are allowed (from .env) ---
+// CLIENT_URL may list several origins, comma-separated, e.g.
+//   CLIENT_URL=https://caterly.vercel.app,https://caterly-abc123.vercel.app
+// A single value (the old format) keeps working unchanged.
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const corsOptions = {
-  origin: process.env.CLIENT_URL || "http://localhost:3000",
+  origin: allowedOrigins,
   credentials: true, // cookies / auth headers can be sent cross-origin
 };
 app.use(cors(corsOptions));

@@ -18,7 +18,20 @@ const connectDB = require("./database/connection");
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await connectDB(); // exits the process if the DB is unreachable
+  try {
+    await connectDB();
+  } catch (error) {
+    // Locally: no DB = useless server, exit with a clear message.
+    // On Vercel: keep running - the health endpoint and error
+    // responses still work, and the next invocation retries the
+    // (cached-then-cleared) connection instead of dying outright.
+    if (process.env.VERCEL) {
+      console.error("⚠️ MongoDB not connected (will retry on next request):", error.message);
+    } else {
+      console.error("❌ Startup aborted -", error.message);
+      process.exit(1);
+    }
+  }
 
   app.listen(PORT, () => {
     console.log(`🚀 Caterly server running on http://localhost:${PORT}`);

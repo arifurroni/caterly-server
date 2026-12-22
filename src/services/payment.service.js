@@ -57,7 +57,10 @@ const getStripe = () => {
 
 const getCurrency = () => (process.env.STRIPE_CURRENCY || "usd").toLowerCase();
 
-const getClientUrl = () => process.env.CLIENT_URL || "http://localhost:3000";
+// Stripe success/cancel redirects must go to ONE origin: use the first
+// entry when CLIENT_URL lists several (comma-separated for CORS).
+const getClientUrl = () =>
+  (process.env.CLIENT_URL || "http://localhost:3000").split(",")[0].trim();
 
 /** Unique transaction id, generated server-side (unique index backs it up). */
 const generateTransactionId = () =>
