@@ -20,6 +20,7 @@ const { ApiError } = require("../utils/api-error");
 const { attachDetails, sumAmounts } = require("./manager.service");
 const { buildFilter } = require("./package.service");
 const { BOOKING_STATUSES } = require("./booking.service");
+const analytics = require("./analytics.service");
 
 const ROLES = ["customer", "manager", "admin"];
 const USER_STATUSES = ["active", "inactive"];
@@ -67,16 +68,23 @@ const loadUser = async (id) => {
  * All numbers come from MongoDB aggregations, never from the client.
  */
 const getOverview = async () => {
-  const bookingStatusRows = await Booking.aggregate([
-    { $group: { _id: "$bookingStatus", count: { $sum: 1 } } },
-  ]);
-  const bookingStatusCount = Object.fromEntries(
-    bookingStatusRows.map((r) => [r._id || "Unknown", r.count])
-  );
-
-  const [roleRows, statusRows, packageStatusRows, categoryCount, completedCount,
-    gross, collected, outstanding, awaiting, recent,
+  const [
+    statusDistribution,
+    roleRows,
+    statusRows,
+    packageStatusRows,
+    categoryCount,
+    completedCount,
+    gross,
+    collected,
+    outstanding,
+    awaiting,
+    recent,
+    monthlyRevenue,
+    popularPackages,
+    managers,
   ] = await Promise.all([
+    analytics.bookingStatusDistribution({}),
     users().aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]).toArray(),
     users()
       .aggregate([
@@ -96,7 +104,15 @@ const getOverview = async () => {
       eventStatus: "Completed",
     }),
     Booking.find().sort({ createdAt: -1 }).limit(5).lean(),
+    // chart data - all aggregated server-side (see analytics.service)
+    analytics.monthlyRevenue({}),
+    analytics.popularPackages({}, 5),
+    analytics.bookingsPerManager(),
   ]);
+
+  const bookingStatusCount = Object.fromEntries(
+    statusDistribution.map((r) => [r.status, r.count])
+  );
 
   const roleCount = Object.fromEntries(roleRows.map((r) => [r._id || "customer", r.count]));
   const statusCount = Object.fromEntries(statusRows.map((r) => [r._id || "active", r.count]));
@@ -121,7 +137,7 @@ const getOverview = async () => {
       drafts,
     },
     bookings: {
-      total: Object.values(bookingStatusCount).reduce((sum, n) => sum + n, 0),
+      total: statusDistribution.reduce((sum, r) => sum + r.count, 0),
       pending: bookingStatusCount.Pending || 0,
       confirmed: bookingStatusCount.Confirmed || 0,
       cancelled: bookingStatusCount.Cancelled || 0,
@@ -129,12 +145,19 @@ const getOverview = async () => {
     },
     categories: categoryCount,
     revenue: {
+      // gross = total platform revenue booked (every non-cancelled
+      // booking); collected = money actually received via Stripe
       gross: gross.total,
       collected: collected.total,
       outstanding: outstanding.total,
       awaitingTotal: awaiting.total,
       awaitingCount: awaiting.count,
     },
+    // aggregation-based analytics for the dashboard charts
+    statusDistribution,
+    monthlyRevenue,
+    popularPackages,
+    managers,
     recentBookings: await attachDetails(recent),
   };
 };

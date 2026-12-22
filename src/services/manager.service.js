@@ -16,6 +16,7 @@ const Booking = require("../models/booking.model");
 const Package = require("../models/package.model");
 const { ApiError } = require("../utils/api-error");
 const { presentBooking } = require("./booking.service");
+const analytics = require("./analytics.service");
 
 const BOOKING_STATUSES = ["Pending", "Confirmed", "Cancelled"];
 
@@ -99,6 +100,9 @@ const getOverview = async (user) => {
     outstandingAmounts,
     completedUnpaidAmounts,
     recentPending,
+    statusDistribution,
+    monthlyRevenue,
+    popularPackages,
   ] = await Promise.all([
     Package.countDocuments(pkgs),
     Package.countDocuments({ ...pkgs, isPublished: { $ne: false } }),
@@ -126,6 +130,11 @@ const getOverview = async (user) => {
       .sort({ createdAt: -1 })
       .limit(5)
       .lean(),
+    // aggregation-based analytics (scoped to this manager, or all
+    // bookings/packages when an admin opens the manager overview)
+    analytics.bookingStatusDistribution(scope),
+    analytics.monthlyRevenue(scope),
+    analytics.popularPackages(scope),
   ]);
 
   return {
@@ -150,6 +159,10 @@ const getOverview = async (user) => {
       collected: paidAmounts.total,
       outstanding: outstandingAmounts.total,
     },
+    // structured stats for charts (all aggregated by MongoDB)
+    statusDistribution,
+    monthlyRevenue,
+    popularPackages,
     recentRequests: await attachDetails(recentPending),
   };
 };
