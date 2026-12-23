@@ -25,7 +25,7 @@
  *   - stripeSessionId: partial unique index - a Stripe session can
  *     only ever be attached to a single record
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const PAYMENT_STATUSES = ["Pending", "Paid", "Failed", "Cancelled"];
 
@@ -85,5 +85,7 @@ paymentSchema.index(
 // "the attempts of this booking" / "open attempts of this booking"
 paymentSchema.index({ bookingId: 1, status: 1 });
 
-module.exports = mongoose.model("Payment", paymentSchema);
-module.exports.STATUSES = PAYMENT_STATUSES;
+const Payment = mongoose.model("Payment", paymentSchema);
+
+export { PAYMENT_STATUSES as STATUSES };
+export default Payment;

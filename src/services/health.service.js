@@ -4,7 +4,7 @@
  * Services hold business logic so controllers stay thin
  * (controller = "read request / send response", service = "do the work").
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 // mongoose.connection.readyState values → readable names
 const DB_STATES = {
@@ -24,4 +24,4 @@ const getHealthStatus = () => {
   };
 };
 
-module.exports = { getHealthStatus };
+export { getHealthStatus };

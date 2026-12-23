@@ -7,11 +7,11 @@
  * offer the current category list (seeded with the built-in six on
  * first use). Mutations live under /api/admin/categories.
  */
-const express = require("express");
-const { listCategories } = require("../controllers/category.controller");
+import express from "express";
+import { listCategories } from "../controllers/category.controller.js";
 
 const router = express.Router();
 
 router.get("/", listCategories);
 
-module.exports = router;
+export default router;

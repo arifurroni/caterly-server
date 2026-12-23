@@ -12,15 +12,15 @@
  *   - queries reuse the existing services (manager.service joins,
  *     package.service filters) instead of duplicating their logic
  */
-const mongoose = require("mongoose");
-const Package = require("../models/package.model");
-const Booking = require("../models/booking.model");
-const Category = require("../models/category.model");
-const { ApiError } = require("../utils/api-error");
-const { attachDetails, sumAmounts } = require("./manager.service");
-const { buildFilter } = require("./package.service");
-const { BOOKING_STATUSES } = require("./booking.service");
-const analytics = require("./analytics.service");
+import mongoose from "mongoose";
+import Package from "../models/package.model.js";
+import Booking from "../models/booking.model.js";
+import Category from "../models/category.model.js";
+import { ApiError } from "../utils/api-error.js";
+import { attachDetails, sumAmounts } from "./manager.service.js";
+import { buildFilter } from "./package.service.js";
+import { BOOKING_STATUSES } from "./booking.service.js";
+import * as analytics from "./analytics.service.js";
 
 const ROLES = ["customer", "manager", "admin"];
 const USER_STATUSES = ["active", "inactive"];
@@ -397,7 +397,7 @@ const listTransactions = async ({ paymentStatus, search } = {}) => {
   };
 };
 
-module.exports = {
+export {
   getOverview,
   listUsers,
   changeRole,

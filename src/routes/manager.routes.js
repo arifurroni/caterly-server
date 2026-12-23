@@ -12,13 +12,13 @@
  * booking's price or paymentStatus - those transitions belong to the
  * backend booking routes / a future payment gateway flow.
  */
-const express = require("express");
-const { requireAuth, requireRole } = require("../middleware/auth.middleware");
-const {
+import express from "express";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
+import {
   getOverview,
   listBookings,
   getPayments,
-} = require("../controllers/manager.controller");
+} from "../controllers/manager.controller.js";
 
 const router = express.Router();
 
@@ -26,4 +26,4 @@ router.get("/overview", requireAuth, requireRole("manager", "admin"), getOvervie
 router.get("/bookings", requireAuth, requireRole("manager", "admin"), listBookings);
 router.get("/payments", requireAuth, requireRole("manager", "admin"), getPayments);
 
-module.exports = router;
+export default router;

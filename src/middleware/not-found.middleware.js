@@ -5,10 +5,10 @@
  * 404 ApiError to the centralized error handler so the response shape
  * stays consistent: { success: false, message: "..." }
  */
-const { ApiError } = require("../utils/api-error");
+import { ApiError } from "../utils/api-error.js";
 
 const notFound = (req, res, next) => {
   next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
 };
 
-module.exports = notFound;
+export default notFound;

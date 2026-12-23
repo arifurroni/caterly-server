@@ -2,9 +2,9 @@
  * Newsletter routes.
  *   POST /api/newsletter - subscribe (validated)
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { subscribe } = require("../controllers/newsletter.controller");
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { subscribe } from "../controllers/newsletter.controller.js";
 
 const router = express.Router();
 
@@ -16,4 +16,4 @@ router.post(
   subscribe
 );
 
-module.exports = router;
+export default router;

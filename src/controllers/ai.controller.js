@@ -5,8 +5,8 @@
  * and has no side effects on bookings, payments, or any other data.
  * Body: { messages: [{ role: "user" | "model", content: string }, ...] }
  */
-const { sendSuccess } = require("../utils/api-response");
-const aiService = require("../services/ai.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as aiService from "../services/ai.service.js";
 
 const chat = async (req, res, next) => {
   try {
@@ -17,4 +17,4 @@ const chat = async (req, res, next) => {
   }
 };
 
-module.exports = { chat };
+export { chat };

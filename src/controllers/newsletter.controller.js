@@ -1,8 +1,8 @@
 /**
  * Newsletter controller.
  */
-const { sendSuccess } = require("../utils/api-response");
-const newsletterService = require("../services/newsletter.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as newsletterService from "../services/newsletter.service.js";
 
 /** POST /api/newsletter */
 const subscribe = async (req, res, next) => {
@@ -14,4 +14,4 @@ const subscribe = async (req, res, next) => {
   }
 };
 
-module.exports = { subscribe };
+export { subscribe };

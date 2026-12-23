@@ -10,10 +10,10 @@
  *   - managers can only modify/list their own packages (admins may
  *     touch any package)
  */
-const mongoose = require("mongoose");
-const { sendSuccess } = require("../utils/api-response");
-const { ApiError } = require("../utils/api-error");
-const packageService = require("../services/package.service");
+import mongoose from "mongoose";
+import { sendSuccess } from "../utils/api-response.js";
+import { ApiError } from "../utils/api-error.js";
+import * as packageService from "../services/package.service.js";
 
 /** GET /api/packages?featured=true&category=wedding&search=box&minPrice=40&sort=price_asc&page=1&limit=12 */
 const listPackages = async (req, res, next) => {
@@ -103,7 +103,7 @@ const deletePackage = async (req, res, next) => {
   }
 };
 
-module.exports = {
+export {
   listPackages,
   getPackage,
   listPackagesByManager,

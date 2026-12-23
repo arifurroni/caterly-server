@@ -5,8 +5,8 @@
  * the service further scopes every query to the caller's own
  * packages/bookings (admins see everything).
  */
-const { sendSuccess } = require("../utils/api-response");
-const managerService = require("../services/manager.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as managerService from "../services/manager.service.js";
 
 /** GET /api/manager/overview - statistics + revenue for the dashboard. */
 const getOverview = async (req, res, next) => {
@@ -38,4 +38,4 @@ const getPayments = async (req, res, next) => {
   }
 };
 
-module.exports = { getOverview, listBookings, getPayments };
+export { getOverview, listBookings, getPayments };

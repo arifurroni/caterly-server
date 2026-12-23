@@ -2,9 +2,9 @@
  * Contact routes.
  *   POST /api/contact - send a message (validated)
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { createMessage } = require("../controllers/contact.controller");
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { createMessage } from "../controllers/contact.controller.js";
 
 const router = express.Router();
 
@@ -20,4 +20,4 @@ router.post(
   createMessage
 );
 
-module.exports = router;
+export default router;

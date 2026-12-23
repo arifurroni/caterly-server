@@ -10,10 +10,10 @@
  * Run with:  npm run dev   (auto-restarts on file changes)
  *       or:  npm start     (plain node)
  */
-require("dotenv").config();
+import "dotenv/config";
 
-const app = require("./app");
-const connectDB = require("./database/connection");
+import app from "./app.js";
+import connectDB from "./database/connection.js";
 
 const PORT = process.env.PORT || 5000;
 

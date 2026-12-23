@@ -11,7 +11,7 @@
  *   - every booking starts as bookingStatus "Pending" and
  *     paymentStatus "Pending"; only managers/admins may confirm.
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 /** Allowed event types (single source of truth, shared with the service). */
 const EVENT_TYPES = ["wedding", "corporate", "birthday", "cultural", "other"];
@@ -73,5 +73,7 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true } // adds createdAt / updatedAt
 );
 
-module.exports = mongoose.model("Booking", bookingSchema);
-module.exports.EVENT_TYPES = EVENT_TYPES;
+const Booking = mongoose.model("Booking", bookingSchema);
+
+export { EVENT_TYPES };
+export default Booking;

@@ -16,8 +16,8 @@
  * system instruction (grounding rules + FAQ facts) -> call the Gemini
  * REST API with fetch (no SDK dependency) -> return the reply text.
  */
-const { ApiError } = require("../utils/api-error");
-const { listPackages } = require("./package.service");
+import { ApiError } from "../utils/api-error.js";
+import { listPackages } from "./package.service.js";
 
 const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models";
 // gemini-3.5-flash-lite: current stable speed tier - a trivial probe
@@ -267,4 +267,4 @@ const chat = async (messages) => {
   return { reply, model };
 };
 
-module.exports = { chat };
+export { chat };

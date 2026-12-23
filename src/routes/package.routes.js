@@ -14,17 +14,17 @@
  * Route order matters: the specific /manager/:managerId route is
  * registered before the /:idOrSlug catch-all.
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { requireAuth, requireRole } = require("../middleware/auth.middleware");
-const {
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
+import {
   listPackages,
   getPackage,
   listPackagesByManager,
   createPackage,
   updatePackage,
   deletePackage,
-} = require("../controllers/package.controller");
+} from "../controllers/package.controller.js";
 
 const router = express.Router();
 
@@ -84,4 +84,4 @@ router.delete(
   deletePackage
 );
 
-module.exports = router;
+export default router;

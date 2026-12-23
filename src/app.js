@@ -12,11 +12,12 @@
  *   4. notFound       → anything unmatched = 404
  *   5. errorHandler   → always last, catches everything above
  */
-const express = require("express");
-const cors = require("cors");
-const routes = require("./routes");
-const notFound = require("./middleware/not-found.middleware");
-const errorHandler = require("./middleware/error.middleware");
+import express from "express";
+import cors from "cors";
+import routes from "./routes/index.js";
+import notFound from "./middleware/not-found.middleware.js";
+import errorHandler from "./middleware/error.middleware.js";
+import { stripeWebhook } from "./controllers/payment.controller.js";
 
 const app = express();
 
@@ -42,7 +43,7 @@ app.use(cors(corsOptions));
 app.post(
   "/api/payments/webhook",
   express.raw({ type: "application/json" }),
-  require("./controllers/payment.controller").stripeWebhook
+  stripeWebhook
 );
 
 // --- Body parsing ---
@@ -56,5 +57,5 @@ app.use("/api", routes);
 app.use(notFound);
 app.use(errorHandler);
 
-module.exports = app;
+export default app;
 // export default app;

@@ -8,7 +8,7 @@
  * It also translates common MongoDB / Mongoose / body-parser errors into
  * friendly messages, and hides stack traces in production.
  */
-const { sendError } = require("../utils/api-response");
+import { sendError } from "../utils/api-response.js";
 
 const errorHandler = (err, req, res, next) => {
   // If headers were already sent, delegate to Express's default handler
@@ -65,4 +65,4 @@ const errorHandler = (err, req, res, next) => {
   return sendError(res, message, statusCode, errors);
 };
 
-module.exports = errorHandler;
+export default errorHandler;

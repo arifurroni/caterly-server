@@ -45,18 +45,18 @@
  * Future (examples):
  *   router.use("/services", serviceRoutes);
  */
-const express = require("express");
-const healthRoutes = require("./health.routes");
-const authRoutes = require("./auth.routes");
-const adminRoutes = require("./admin.routes");
-const packageRoutes = require("./package.routes");
-const contactRoutes = require("./contact.routes");
-const newsletterRoutes = require("./newsletter.routes");
-const bookingRoutes = require("./booking.routes");
-const managerRoutes = require("./manager.routes");
-const categoryRoutes = require("./category.routes");
-const paymentRoutes = require("./payment.routes");
-const aiRoutes = require("./ai.routes");
+import express from "express";
+import healthRoutes from "./health.routes.js";
+import authRoutes from "./auth.routes.js";
+import adminRoutes from "./admin.routes.js";
+import packageRoutes from "./package.routes.js";
+import contactRoutes from "./contact.routes.js";
+import newsletterRoutes from "./newsletter.routes.js";
+import bookingRoutes from "./booking.routes.js";
+import managerRoutes from "./manager.routes.js";
+import categoryRoutes from "./category.routes.js";
+import paymentRoutes from "./payment.routes.js";
+import aiRoutes from "./ai.routes.js";
 
 const router = express.Router();
 
@@ -72,4 +72,4 @@ router.use("/categories", categoryRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/ai", aiRoutes);
 
-module.exports = router;
+export default router;

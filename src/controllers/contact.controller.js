@@ -1,8 +1,8 @@
 /**
  * Contact controller.
  */
-const { sendSuccess } = require("../utils/api-response");
-const contactService = require("../services/contact.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as contactService from "../services/contact.service.js";
 
 /** POST /api/contact */
 const createMessage = async (req, res, next) => {
@@ -19,4 +19,4 @@ const createMessage = async (req, res, next) => {
   }
 };
 
-module.exports = { createMessage };
+export { createMessage };

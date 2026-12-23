@@ -4,7 +4,7 @@
  * Create a schema describing the fields you expect, then attach the
  * middleware to any route that receives a body:
  *
- *   const { validate } = require("../middleware/validate.middleware");
+ *   import { validate } from "../middleware/validate.middleware.js";
  *
  *   router.post(
  *     "/",
@@ -21,7 +21,7 @@
  * If anything is invalid it calls next() with a 400 ApiError containing
  * an `errors` array of messages - the error handler sends them to the client.
  */
-const { ApiError } = require("../utils/api-error");
+import { ApiError } from "../utils/api-error.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -119,4 +119,4 @@ const validate = (schema) => {
   };
 };
 
-module.exports = { validate };
+export { validate };

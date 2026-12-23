@@ -1,7 +1,7 @@
 /**
  * Newsletter service - subscribes an email to the mailing list.
  */
-const Newsletter = require("../models/newsletter.model");
+import Newsletter from "../models/newsletter.model.js";
 
 const subscribe = async (email) => {
   // duplicate email -> MongoDB unique index error (11000),
@@ -9,4 +9,4 @@ const subscribe = async (email) => {
   return Newsletter.create({ email });
 };
 
-module.exports = { subscribe };
+export { subscribe };

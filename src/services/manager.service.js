@@ -11,12 +11,12 @@
  *     to Paid (no mutation endpoint exists; only a future backend
  *     payment flow may do that)
  */
-const mongoose = require("mongoose");
-const Booking = require("../models/booking.model");
-const Package = require("../models/package.model");
-const { ApiError } = require("../utils/api-error");
-const { presentBooking } = require("./booking.service");
-const analytics = require("./analytics.service");
+import mongoose from "mongoose";
+import Booking from "../models/booking.model.js";
+import Package from "../models/package.model.js";
+import { ApiError } from "../utils/api-error.js";
+import { presentBooking } from "./booking.service.js";
+import * as analytics from "./analytics.service.js";
 
 const BOOKING_STATUSES = ["Pending", "Confirmed", "Cancelled"];
 
@@ -241,7 +241,7 @@ const getManagerPayments = async (user) => {
   };
 };
 
-module.exports = {
+export {
   getOverview,
   getManagerBookings,
   getManagerPayments,

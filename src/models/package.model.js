@@ -8,7 +8,7 @@
  * document so the public site and the manager API share one source
  * of truth. `createdAt` comes from `timestamps: true`.
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 // Website menu: simple named sections with string items
 const menuSectionSchema = new mongoose.Schema(
@@ -77,4 +77,4 @@ const packageSchema = new mongoose.Schema(
   { timestamps: true } // adds createdAt / updatedAt
 );
 
-module.exports = mongoose.model("Package", packageSchema);
+export default mongoose.model("Package", packageSchema);

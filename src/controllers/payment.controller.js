@@ -6,8 +6,8 @@
  * may read its payment attempts). No money-related value is ever read
  * from the request body - only ids.
  */
-const { sendSuccess } = require("../utils/api-response");
-const paymentService = require("../services/payment.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as paymentService from "../services/payment.service.js";
 
 /**
  * POST /api/payments/checkout - create a Stripe Checkout Session for
@@ -74,7 +74,7 @@ const stripeWebhook = async (req, res, next) => {
   }
 };
 
-module.exports = {
+export {
   createCheckout,
   verifyPayment,
   listPayments,

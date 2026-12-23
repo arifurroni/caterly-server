@@ -8,10 +8,10 @@
  * API input uses `minimumGuests` (per spec); the stored field is the
  * website's `minGuests` - one source of truth, mapped in/out here.
  */
-const mongoose = require("mongoose");
-const Package = require("../models/package.model");
-const { ApiError } = require("../utils/api-error");
-const { assertCategorySlug } = require("./category.service");
+import mongoose from "mongoose";
+import Package from "../models/package.model.js";
+import { ApiError } from "../utils/api-error.js";
+import { assertCategorySlug } from "./category.service.js";
 
 const MAX_PAGE_SIZE = 100;
 
@@ -319,7 +319,7 @@ const deletePackage = async (idOrSlug) => {
   return pkg;
 };
 
-module.exports = {
+export {
   listPackages,
   listPackagesByManager,
   getPackageByIdOrSlug,

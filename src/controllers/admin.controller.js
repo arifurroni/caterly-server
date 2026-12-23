@@ -5,8 +5,8 @@
  * admin (see admin.routes.js); the service adds its own guards
  * (self-change protection, enum validation, 404s).
  */
-const { sendSuccess } = require("../utils/api-response");
-const adminService = require("../services/admin.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as adminService from "../services/admin.service.js";
 
 /** GET /api/admin/overview - platform statistics. */
 const getOverview = async (req, res, next) => {
@@ -78,7 +78,7 @@ const listTransactions = async (req, res, next) => {
   }
 };
 
-module.exports = {
+export {
   getOverview,
   listUsers,
   changeRole,

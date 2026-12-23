@@ -20,14 +20,14 @@
  *     stripe.checkout.sessions.retrieve() confirms payment_status
  *   - there is no endpoint that marks a booking Paid directly
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { requireAuth } = require("../middleware/auth.middleware");
-const {
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { requireAuth } from "../middleware/auth.middleware.js";
+import {
   createCheckout,
   verifyPayment,
   listPayments,
-} = require("../controllers/payment.controller");
+} from "../controllers/payment.controller.js";
 
 const router = express.Router();
 
@@ -51,4 +51,4 @@ router.post(
 // --- payment attempts for one booking (visibility = booking visibility) ---
 router.get("/booking/:bookingId", requireAuth, listPayments);
 
-module.exports = router;
+export default router;

@@ -7,7 +7,7 @@
  * a clean JSON response to the client.
  *
  * Usage:
- *   const { ApiError } = require("../utils/api-error");
+ *   import { ApiError } from "../utils/api-error.js";
  *   throw ApiError.notFound("Service not found");
  *   throw ApiError.badRequest("Invalid data", ["name is required"]);
  */
@@ -45,4 +45,4 @@ class ApiError extends Error {
   }
 }
 
-module.exports = { ApiError };
+export { ApiError };

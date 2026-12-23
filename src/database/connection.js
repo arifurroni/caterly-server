@@ -13,7 +13,7 @@
  *     reuse one connection instead of opening a new one per request.
  *     A failed attempt clears the cache so the next request retries.
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 // Reuse the connection across hot reloads / serverless invocations.
 const globalWithMongoose = global;
@@ -47,4 +47,4 @@ const connectDB = async () => {
   return globalWithMongoose._mongooseConnectPromise;
 };
 
-module.exports = connectDB;
+export default connectDB;

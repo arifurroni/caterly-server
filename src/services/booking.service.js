@@ -16,12 +16,11 @@
  *   - only managers/admins can confirm, and customers can only
  *     cancel their OWN bookings while still Pending
  */
-const mongoose = require("mongoose");
-const Booking = require("../models/booking.model");
-const Package = require("../models/package.model");
-const { ApiError } = require("../utils/api-error");
+import mongoose from "mongoose";
+import Booking, { EVENT_TYPES } from "../models/booking.model.js";
+import Package from "../models/package.model.js";
+import { ApiError } from "../utils/api-error.js";
 
-const { EVENT_TYPES } = Booking;
 const BOOKING_STATUSES = ["Pending", "Confirmed", "Cancelled"];
 
 // --- event workflow (only the backend moves bookings through it) ---
@@ -373,7 +372,7 @@ const cancelBooking = async (user, id) => {
   ).lean();
 };
 
-module.exports = {
+export {
   createBooking,
   listBookings,
   getBookingById,
@@ -383,7 +382,7 @@ module.exports = {
   updateEventStatus,
   EVENT_STATUSES,
   BOOKING_STATUSES, // shared with admin.service (status filter validation)
-  presentBooking: present,
+  present as presentBooking,
   // shared with payment.service (load + visibility rules, no duplication)
   loadBooking,
   assertCanView,

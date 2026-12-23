@@ -13,9 +13,9 @@
  *
  * Collections (Mongoose defaults): bookings, payments, packages, user.
  */
-const mongoose = require("mongoose");
-const Booking = require("../models/booking.model");
-const Payment = require("../models/payment.model");
+import mongoose from "mongoose";
+import Booking from "../models/booking.model.js";
+import Payment from "../models/payment.model.js";
 
 const MONTHS_WINDOW = 12;
 const MONTH_LABELS = [
@@ -259,7 +259,7 @@ const bookingsPerManager = async () => {
   return rows;
 };
 
-module.exports = {
+export {
   MONTHS_WINDOW,
   bookingStatusDistribution,
   monthlyRevenue,

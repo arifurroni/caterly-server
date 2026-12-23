@@ -5,8 +5,8 @@
  * create/update/delete are only ever reached through admin routes
  * guarded by requireRole("admin") - see admin.routes.js.
  */
-const { sendSuccess } = require("../utils/api-response");
-const categoryService = require("../services/category.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as categoryService from "../services/category.service.js";
 
 /** GET /api/categories - public list with per-category package counts. */
 const listCategories = async (req, res, next) => {
@@ -48,4 +48,4 @@ const deleteCategory = async (req, res, next) => {
   }
 };
 
-module.exports = { listCategories, createCategory, updateCategory, deleteCategory };
+export { listCategories, createCategory, updateCategory, deleteCategory };

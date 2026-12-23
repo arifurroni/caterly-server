@@ -6,7 +6,7 @@
  * website already filters on), so a slug is generated once on create
  * and NEVER changes - renaming a category must not break packages.
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const categorySchema = new mongoose.Schema(
   {
@@ -24,4 +24,4 @@ const categorySchema = new mongoose.Schema(
   { timestamps: true } // adds createdAt / updatedAt
 );
 
-module.exports = mongoose.model("Category", categorySchema);
+export default mongoose.model("Category", categorySchema);

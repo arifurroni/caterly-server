@@ -12,10 +12,10 @@
  *   - a category in use by >= 1 package cannot be deleted (409)
  *   - package validation asks this service whether a slug exists
  */
-const mongoose = require("mongoose");
-const Category = require("../models/category.model");
-const Package = require("../models/package.model");
-const { ApiError } = require("../utils/api-error");
+import mongoose from "mongoose";
+import Category from "../models/category.model.js";
+import Package from "../models/package.model.js";
+import { ApiError } from "../utils/api-error.js";
 
 /** The built-in categories (seeded once, then admin-managed). */
 const DEFAULT_CATEGORIES = [
@@ -175,7 +175,7 @@ const deleteCategory = async (id) => {
   return { id: String(doc._id), name: doc.name };
 };
 
-module.exports = {
+export {
   listCategories,
   assertCategorySlug,
   createCategory,

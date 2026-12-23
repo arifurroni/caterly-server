@@ -4,8 +4,8 @@
  * (packages named "Manager Test*" and the bookings that point at them).
  * Leaves real/legacy data (seed packages, customer dashboard bookings) alone.
  */
-require("dotenv").config();
-const mongoose = require("mongoose");
+import "dotenv/config";
+import mongoose from "mongoose";
 
 const run = async () => {
   await mongoose.connect(process.env.DB_URI);

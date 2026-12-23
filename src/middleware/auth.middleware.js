@@ -17,13 +17,13 @@
  *     so a user could not have set their own role at sign-up.
  *
  * Usage:
- *   const { requireAuth, requireRole } = require("../middleware/auth.middleware");
+ *   import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
  *   router.get("/me", requireAuth, controller.getMe);
  *   router.get("/admin", requireAuth, requireRole("admin", "manager"), controller.admin);
  */
-const { createRemoteJWKSet, jwtVerify } = require("jose");
-const mongoose = require("mongoose");
-const { ApiError } = require("../utils/api-error");
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import mongoose from "mongoose";
+import { ApiError } from "../utils/api-error.js";
 
 // The Next.js app that hosts BetterAuth (from .env)
 const AUTH_BASE_URL = process.env.AUTH_BASE_URL || "http://localhost:3000";
@@ -160,4 +160,4 @@ const assertOwnership = (currentUserId, resourceOwnerId, currentUserRole = null)
   }
 };
 
-module.exports = { requireAuth, requireRole, verifyAuthToken, assertOwnership };
+export { requireAuth, requireRole, verifyAuthToken, assertOwnership };

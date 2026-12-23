@@ -4,8 +4,8 @@
  * Everything here comes from `req.user`, which the auth middleware
  * built from the VERIFIED JWT. The client cannot influence it.
  */
-const { sendSuccess } = require("../utils/api-response");
-const userService = require("../services/user.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as userService from "../services/user.service.js";
 
 /**
  * GET /api/auth/me
@@ -42,4 +42,4 @@ const updateProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { getMe, getProfile, updateProfile };
+export { getMe, getProfile, updateProfile };

@@ -8,7 +8,7 @@
  *   Error:   { success: false, message: "...", errors?: [...] }
  *
  * Usage in a controller:
- *   const { sendSuccess } = require("../utils/api-response");
+ *   import { sendSuccess } from "../utils/api-response.js";
  *   return sendSuccess(res, { id: 1 }, "Service created", 201);
  *
  * Optional pagination metadata (5th argument) is only included when
@@ -43,4 +43,4 @@ const sendError = (res, message = "Something went wrong", statusCode = 500, erro
   return res.status(statusCode).json(body);
 };
 
-module.exports = { sendSuccess, sendError };
+export { sendSuccess, sendError };

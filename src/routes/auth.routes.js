@@ -5,10 +5,10 @@
  * GET   /api/auth/profile - full profile incl. business fields (own only)
  * PATCH /api/auth/profile - update business fields (own only; whitelisted)
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { requireAuth } = require("../middleware/auth.middleware");
-const { getMe, getProfile, updateProfile } = require("../controllers/auth.controller");
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { requireAuth } from "../middleware/auth.middleware.js";
+import { getMe, getProfile, updateProfile } from "../controllers/auth.controller.js";
 
 const router = express.Router();
 
@@ -25,4 +25,4 @@ router.get("/me", requireAuth, getMe);
 router.get("/profile", requireAuth, getProfile);
 router.patch("/profile", requireAuth, validate(profileSchema), updateProfile);
 
-module.exports = router;
+export default router;

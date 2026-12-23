@@ -29,14 +29,12 @@
  * a booking's paymentStatus only ever moves Pending -> Paid, so a
  * failed or cancelled attempt can simply be retried.
  */
-const crypto = require("crypto");
-const Stripe = require("stripe");
-const Booking = require("../models/booking.model");
-const Payment = require("../models/payment.model");
-const { loadBooking, assertCanView } = require("./booking.service");
-const { ApiError } = require("../utils/api-error");
-
-const PAYMENT_STATUSES = Payment.STATUSES;
+import crypto from "crypto";
+import Stripe from "stripe";
+import Booking from "../models/booking.model.js";
+import Payment, { STATUSES as PAYMENT_STATUSES } from "../models/payment.model.js";
+import { loadBooking, assertCanView } from "./booking.service.js";
+import { ApiError } from "../utils/api-error.js";
 
 // ---------------------------------------------------------------------------
 // Stripe client - the secret key lives ONLY in server .env, never in code
@@ -439,7 +437,7 @@ const handleWebhook = async (rawBody, signatureHeader) => {
   return { received: true, type: event.type };
 };
 
-module.exports = {
+export {
   PAYMENT_STATUSES,
   createCheckout,
   verifyPayment,

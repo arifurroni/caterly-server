@@ -22,10 +22,10 @@
  *   - confirm requires role manager/admin (route + service check),
  *     so a customer can never confirm their own booking.
  */
-const express = require("express");
-const { validate } = require("../middleware/validate.middleware");
-const { requireAuth, requireRole } = require("../middleware/auth.middleware");
-const {
+import express from "express";
+import { validate } from "../middleware/validate.middleware.js";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
+import {
   createBooking,
   listBookings,
   getBooking,
@@ -33,7 +33,7 @@ const {
   rejectBooking,
   cancelBooking,
   updateEventStatus,
-} = require("../controllers/booking.controller");
+} from "../controllers/booking.controller.js";
 
 const router = express.Router();
 
@@ -80,4 +80,4 @@ router.patch(
 );
 router.patch("/:id/cancel", requireAuth, cancelBooking);
 
-module.exports = router;
+export default router;

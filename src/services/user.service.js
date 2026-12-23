@@ -7,8 +7,8 @@
  * update can never escalate privileges or change the login address.
  * The display name is managed by BetterAuth itself (authClient.updateUser).
  */
-const mongoose = require("mongoose");
-const { ApiError } = require("../utils/api-error");
+import mongoose from "mongoose";
+import { ApiError } from "../utils/api-error.js";
 
 const BUSINESS_FIELDS = ["businessName", "businessPhone", "businessAddress", "businessDescription"];
 
@@ -88,4 +88,4 @@ const updateProfile = async (userId, body = {}) => {
   return loadUser(userId);
 };
 
-module.exports = { getProfile, updateProfile, BUSINESS_FIELDS };
+export { getProfile, updateProfile, BUSINESS_FIELDS };

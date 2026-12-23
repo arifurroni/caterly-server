@@ -20,10 +20,10 @@
  * Package create/edit/delete stays on the existing /api/packages
  * routes (owner/admin) - no duplicate endpoints are added here.
  */
-const express = require("express");
-const { requireAuth, requireRole } = require("../middleware/auth.middleware");
-const { validate } = require("../middleware/validate.middleware");
-const {
+import express from "express";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import {
   getOverview,
   listUsers,
   changeRole,
@@ -31,12 +31,12 @@ const {
   listPackages,
   listBookings,
   listTransactions,
-} = require("../controllers/admin.controller");
-const {
+} from "../controllers/admin.controller.js";
+import {
   createCategory,
   updateCategory,
   deleteCategory,
-} = require("../controllers/category.controller");
+} from "../controllers/category.controller.js";
 
 const router = express.Router();
 
@@ -78,4 +78,4 @@ router.patch(
 );
 router.delete("/categories/:id", deleteCategory);
 
-module.exports = router;
+export default router;

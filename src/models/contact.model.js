@@ -2,7 +2,7 @@
  * Contact message model - messages sent from the Contact Us form.
  * Collection: `contactmessages`
  */
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const contactMessageSchema = new mongoose.Schema(
   {
@@ -15,4 +15,4 @@ const contactMessageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("ContactMessage", contactMessageSchema);
+export default mongoose.model("ContactMessage", contactMessageSchema);

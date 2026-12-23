@@ -5,10 +5,10 @@
  *
  * Run with:  npm run seed
  */
-require("dotenv").config();
+import "dotenv/config";
 
-const mongoose = require("mongoose");
-const Package = require("../models/package.model");
+import mongoose from "mongoose";
+import Package from "../models/package.model.js";
 
 const packages = [
   {

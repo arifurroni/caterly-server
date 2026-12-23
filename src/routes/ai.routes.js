@@ -5,10 +5,10 @@
  * The Gemini key lives only in the server env; the client just sends
  * the conversation. Validation of each message happens in ai.service.
  */
-const express = require("express");
-const { requireAuth } = require("../middleware/auth.middleware");
-const { validate } = require("../middleware/validate.middleware");
-const { chat } = require("../controllers/ai.controller");
+import express from "express";
+import { requireAuth } from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import { chat } from "../controllers/ai.controller.js";
 
 const router = express.Router();
 
@@ -21,4 +21,4 @@ router.post(
   chat
 );
 
-module.exports = router;
+export default router;

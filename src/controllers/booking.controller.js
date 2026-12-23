@@ -6,8 +6,8 @@
  *   - managers/admins confirm bookings (own packages only, admins all)
  *   - everyone can only read bookings they are allowed to see
  */
-const { sendSuccess } = require("../utils/api-response");
-const bookingService = require("../services/booking.service");
+import { sendSuccess } from "../utils/api-response.js";
+import * as bookingService from "../services/booking.service.js";
 
 /** POST /api/bookings - create a booking for the logged-in customer. */
 const createBooking = async (req, res, next) => {
@@ -93,7 +93,7 @@ const cancelBooking = async (req, res, next) => {
   }
 };
 
-module.exports = {
+export {
   createBooking,
   listBookings,
   getBooking,
